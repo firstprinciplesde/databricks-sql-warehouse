@@ -97,6 +97,8 @@ SELECT compute.warehouse_id AS warehouse_id,
        COUNT_IF(waiting_at_capacity_duration_ms > 0) AS queued,
        MAX(waiting_at_capacity_duration_ms) / 1000 AS worst_queue_s,
        COUNT_IF(waiting_for_compute_duration_ms > 1000) AS waited_for_start,
+       ROUND(100 * SUM(waiting_at_capacity_duration_ms) / NULLIF(SUM(total_duration_ms), 0), 1) AS queue_wait_percent,
+       ROUND(100 * SUM(waiting_for_compute_duration_ms) / NULLIF(SUM(total_duration_ms), 0), 1) AS startup_wait_percent,
        COUNT_IF(spilled_local_bytes > 0) AS spilled,
        COUNT_IF(from_result_cache) AS from_result_cache
 FROM system.query.history
